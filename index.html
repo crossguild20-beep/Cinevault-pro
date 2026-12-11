@@ -238,4 +238,201 @@
       <p class="muted">Simulated TRC20 pass flow for testing VIP titles.</p>
       <p class="muted">Deposit Address: <code>T9yD14Nj9j7xAB4dbGeiX9h8unkKHxuWwb</code></p>
       <div class="form-grid">
-        <input id="txHashInput" type="text" placeholder="Enter simulated TXID (e.g. trc20_demo_0
+        <input id="txHashInput" type="text" placeholder="Enter simulated TXID (e.g. trc20_demo_01)" />
+        <button id="confirmVipBtn" class="vip-btn">Unlock VIP</button>
+      </div>
+      <div class="card-actions" style="margin-top: 12px;">
+        <button id="closeVipModalBtn" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    const STORAGE_KEY = "cinevault_pro_movies_v2";
+    const VIP_KEY = "cinevault_pro_vip_unlocked";
+
+    const DEFAULT_MOVIES = [
+      {
+        id: "home-alone",
+        title: "Home Alone",
+        tier: "free",
+        url: "https://youtu.be/4zPM3gTR5M4?is=3s1D041IRUqM0Hqj",
+        note: "Holiday comedy classic"
+      },
+      {
+        id: "sintel",
+        title: "Sintel",
+        tier: "free",
+        url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4",
+        note: "Open-source animated short"
+      },
+      {
+        id: "big-buck-bunny",
+        title: "Big Buck Bunny",
+        tier: "vip",
+        url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+        note: "VIP sample stream"
+      }
+    ];
+
+    function getYouTubeId(rawUrl) {
+      try {
+        const parsed = new URL(rawUrl);
+        if (parsed.hostname.includes("youtu.be")) {
+          return parsed.pathname.replace("/", "").trim();
+        }
+        if (parsed.hostname.includes("youtube.com")) {
+          if (parsed.pathname.startsWith("/embed/")) {
+            return parsed.pathname.split("/embed/")[1].split("/")[0];
+          }
+          return parsed.searchParams.get("v");
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    function loadMovies() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (Array.isArray(saved) && saved.length > 0) return saved;
+      } catch (_) {}
+      return DEFAULT_MOVIES.slice();
+    }
+
+    function saveMovies(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+
+    function isVipUnlocked() {
+      return localStorage.getItem(VIP_KEY) === "true";
+    }
+
+    let movies = loadMovies();
+    let ownerUnlocked = false;
+
+    const movieGrid = document.getElementById("movieGrid");
+    const playerSection = document.getElementById("playerSection");
+    const playerMedia = document.getElementById("playerMedia");
+    const playerTitle = document.getElementById("playerTitle");
+    const playerTierBadge = document.getElementById("playerTierBadge");
+    const closePlayerBtn = document.getElementById("closePlayerBtn");
+    const ownerToggleBtn = document.getElementById("ownerToggleBtn");
+    const ownerPanel = document.getElementById("ownerPanel");
+    const addMovieForm = document.getElementById("addMovieForm");
+    const resetCatalogBtn = document.getElementById("resetCatalogBtn");
+    const vipBtn = document.getElementById("vipBtn");
+    const vipModal = document.getElementById("vipModal");
+    const closeVipModalBtn = document.getElementById("closeVipModalBtn");
+    const confirmVipBtn = document.getElementById("confirmVipBtn");
+    const txHashInput = document.getElementById("txHashInput");
+
+    function updateVipButton() {
+      vipBtn.textContent = isVipUnlocked() ? "VIP Active" : "VIP Access";
+    }
+
+        function playMovie(movie) {
+      if (movie.tier === "vip" && !isVipUnlocked()) {
+        vipModal.classList.remove("hidden");
+        return;
+      }
+      playerSection.classList.remove("hidden");
+      playerTitle.textContent = movie.title;
+      playerTierBadge.textContent = movie.tier.toUpperCase();
+      playerTierBadge.className = movie.tier === "vip" ? "badge vip" : "badge";
+
+      const ytId = getYouTubeId(movie.url);
+      if (ytId) {
+        playerMedia.innerHTML = `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(ytId)}?rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+      } else {
+        playerMedia.innerHTML = `<video controls autoplay playsinline src="${movie.url}"></video>`;
+      }
+      playerSection.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function renderMovies() {
+      movieGrid.innerHTML = "";
+      movies.forEach((movie) => {
+        const card = document.createElement("article");
+        card.className = "card";
+
+        const tierLabel = movie.tier === "vip"
+          ? `<span class="badge vip">VIP</span>`
+          : `<span class="badge">FREE</span>`;
+
+        card.innerHTML = `
+          <div>
+            <h3>${movie.title} ${tierLabel}</h3>
+            <p>${movie.note || (movie.tier === "vip" ? "VIP stream" : "Free stream")}</p>
+          </div>
+          <div class="card-actions">
+            <button type="button" class="primary watch-btn">Watch</button>
+          </div>
+        `;
+
+        card.querySelector(".watch-btn").addEventListener("click", () => playMovie(movie));
+        movieGrid.appendChild(card);
+      });
+    }
+
+    closePlayerBtn.addEventListener("click", () => {
+      playerMedia.innerHTML = "";
+      playerSection.classList.add("hidden");
+    });
+
+    ownerToggleBtn.addEventListener("click", () => {
+      if (!ownerUnlocked) {
+        const pin = prompt("Enter Owner PIN (default: 1234):");
+        if (pin !== "1234") return;
+        ownerUnlocked = true;
+      }
+      ownerPanel.classList.toggle("hidden");
+    });
+
+    addMovieForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("movieTitleInput").value.trim();
+      const url = document.getElementById("movieUrlInput").value.trim();
+      const tier = document.getElementById("movieTierInput").value;
+      if (!title || !url) return;
+
+      movies.unshift({
+        id: Date.now().toString(),
+        title,
+        url,
+        tier,
+        note: tier === "vip" ? "VIP catalog item" : "Free catalog item"
+      });
+      saveMovies(movies);
+      renderMovies();
+      addMovieForm.reset();
+    });
+
+    resetCatalogBtn.addEventListener("click", () => {
+      movies = DEFAULT_MOVIES.slice();
+      saveMovies(movies);
+      renderMovies();
+    });
+
+    vipBtn.addEventListener("click", () => vipModal.classList.remove("hidden"));
+    closeVipModalBtn.addEventListener("click", () => vipModal.classList.add("hidden"));
+
+    confirmVipBtn.addEventListener("click", () => {
+      const txid = txHashInput.value.trim();
+      if (!txid) return;
+      localStorage.setItem(VIP_KEY, "true");
+      updateVipButton();
+      vipModal.classList.add("hidden");
+      txHashInput.value = "";
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      });
+    }
+
+    updateVipButton();
+    renderMovies();
+  </script>
+</body>
+</html>
+
