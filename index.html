@@ -10,270 +10,232 @@
   <meta name="apple-mobile-web-app-title" content="CINEVAULT" />
   <link rel="manifest" href="manifest.json" />
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: #0b0e14; color: #f3f4f6; padding-bottom: 48px; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0b0e14;
+      color: #f3f4f6;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      padding-bottom: 48px;
+    }
     .hidden { display: none !important; }
     header {
-      position: sticky; top: 0; z-index: 20;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      padding: 12px 16px; background: rgba(11,14,20,0.95); border-bottom: 1px solid #1f2937;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: rgba(11, 14, 20, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #1f2937;
     }
-    .brand { font-weight: 800; font-size: 1.15rem; letter-spacing: 0.5px; color: #fff; }
-    .brand span { color: #e50914; }
-    .nav-actions { display: flex; gap: 8px; }
-    .btn {
-      border: none; border-radius: 8px; padding: 8px 12px;
-      font-weight: 600; font-size: 0.85rem; cursor: pointer;
+    .brand {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #ef4444;
     }
-    .btn-primary { background: #e50914; color: #fff; }
-    .btn-gold { background: #f59e0b; color: #111827; }
-    .btn-ghost { background: #1f2937; color: #e5e7eb; }
-    main { max-width: 960px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 20px; }
-    .hero {
-      background: linear-gradient(135deg, #1f2937, #111827);
-      border: 1px solid #374151; border-radius: 14px; padding: 20px;
+    .nav-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
     }
-    .hero h1 { font-size: 1.4rem; margin: 6px 0; }
-    .hero p { color: #9ca3af; font-size: 0.9rem; margin-bottom: 14px; }
-    .badge { display: inline-block; background: #e50914; color: #fff; font-size: 0.7rem; font-weight: 700; padding: 3px 8px; border-radius: 99px; }
-    .panel { background: #111827; border: 1px solid #1f2937; border-radius: 14px; padding: 16px; }
-    .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
-    video { width: 100%; max-height: 420px; background: #000; border-radius: 10px; }
-    .status { font-size: 0.82rem; color: #9ca3af; margin-top: 8px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+    button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+    button {
+      cursor: pointer;
+      border: 1px solid #374151;
+      background: #1a202c;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+    button:hover { background: #262f3f; }
+    button.primary {
+      background: #e50914;
+      border-color: #e50914;
+      color: #fff;
+    }
+    button.primary:hover { background: #c40812; }
+    button.vip-btn {
+      background: #eab308;
+      border-color: #eab308;
+      color: #111827;
+    }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .player-panel {
+      background: #121722;
+      border: 1px solid #232c3d;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 24px;
+    }
+    .player-media {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .player-media video,
+    .player-media iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+    .player-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: #1f2937;
+      color: #93c5fd;
+      margin-left: 8px;
+    }
+    .badge.vip {
+      background: rgba(234, 179, 8, 0.18);
+      color: #facc15;
+    }
+    .section-title {
+      font-size: 1.15rem;
+      margin-bottom: 14px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+    }
     .card {
-      background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 14px;
-      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+      background: #121722;
+      border: 1px solid #232c3d;
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
     }
-    .card-meta { display: flex; justify-content: space-between; font-size: 0.75rem; color: #9ca3af; margin-bottom: 6px; }
-    .tier-free { color: #10b981; font-weight: 700; }
-    .tier-vip { color: #f59e0b; font-weight: 700; }
-    .card h3 { font-size: 1rem; margin-bottom: 4px; }
-    .card p { font-size: 0.82rem; color: #9ca3af; }
-    form { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+    .card h3 { font-size: 1.05rem; margin-bottom: 4px; }
+    .card p { font-size: 0.88rem; color: #9ca3af; }
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .owner-box, .modal-box {
+      background: #121722;
+      border: 1px solid #2b3548;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 24px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
     input, select {
-      background: #0b0e14; border: 1px solid #374151; color: #fff;
-      padding: 10px; border-radius: 8px; font-size: 0.9rem;
-    }
-    .txid-list { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
-    .txid-item {
-      background: #0b0e14; border: 1px solid #1f2937; padding: 10px; border-radius: 8px;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.8rem;
-      word-break: break-all;
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid #374151;
+      background: #0b0e14;
     }
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 50;
-      display: flex; align-items: center; justify-content: center; padding: 16px;
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
     }
-    .modal { background: #111827; border: 1px solid #374151; border-radius: 14px; padding: 18px; width: 100%; max-width: 420px; }
-    .wallet-box {
-      background: #0b0e14; border: 1px dashed #f59e0b; padding: 10px; border-radius: 8px;
-      font-family: monospace; font-size: 0.8rem; word-break: break-all; margin: 10px 0; color: #fcd34d;
+    .modal-box {
+      max-width: 440px;
+      width: 100%;
+      margin-bottom: 0;
+    }
+    .muted { color: #9ca3af; font-size: 0.88rem; margin-top: 8px; }
+    code {
+      background: #1f2937;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.85em;
+      word-break: break-all;
     }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand">CINE<span>VAULT</span> PRO</div>
+    <div class="brand">CINEVAULT PRO</div>
     <div class="nav-actions">
-      <button id="vipBtn" class="btn btn-gold" type="button">Get VIP</button>
-      <button id="adminToggleBtn" class="btn btn-ghost" type="button">Owner</button>
+      <button id="vipBtn" class="vip-btn">VIP Access</button>
+      <button id="ownerToggleBtn">Owner Mode</button>
     </div>
   </header>
 
-  <main>
-    <section class="hero">
-      <span class="badge">FEATURED STREAM</span>
-      <h1>Sintel — Open Fantasy Film</h1>
-      <p>Full HD open-licensed showcase stream ready for instant playback.</p>
-      <button id="heroPlayBtn" class="btn btn-primary" type="button">▶ Watch Now</button>
+  <main class="container">
+    <section id="playerSection" class="player-panel hidden">
+      <div class="player-media" id="playerMedia"></div>
+      <div class="player-meta">
+        <div>
+          <strong id="playerTitle">Now Playing</strong>
+          <span id="playerTierBadge" class="badge">FREE</span>
+        </div>
+        <button id="closePlayerBtn">Close Player</button>
+      </div>
     </section>
 
-    <section id="playerSection" class="panel hidden">
-      <div class="panel-head">
-        <strong id="nowPlayingTitle">Now Playing</strong>
-        <button id="closePlayerBtn" class="btn btn-ghost" type="button">Close</button>
-      </div>
-      <video id="mainVideo" controls playsinline preload="metadata"></video>
-      <p id="playerStatus" class="status">Ready</p>
-    </section>
-
-    <section id="adminPanel" class="panel hidden">
-      <div class="panel-head">
-        <strong>Owner Control Center</strong>
-      </div>
-      <form id="addTitleForm">
-        <input id="titleInput" type="text" placeholder="Movie or Anime Title" required />
-        <input id="categoryInput" type="text" placeholder="Category (e.g. Anime, Sci-Fi)" required />
-        <input id="videoUrlInput" type="url" placeholder="Direct .mp4 Video URL (https://...)" required />
-        <select id="tierSelect">
-          <option value="FREE">FREE</option>
-          <option value="VIP">VIP</option>
+    <section id="ownerPanel" class="owner-box hidden">
+      <h2>Owner Catalog Controls</h2>
+      <p class="muted">Add a YouTube link or direct MP4 URL to your catalog.</p>
+      <form id="addMovieForm" class="form-grid">
+        <input id="movieTitleInput" type="text" placeholder="Movie title (e.g. Home Alone)" required />
+        <input id="movieUrlInput" type="url" placeholder="YouTube or MP4 URL" required />
+        <select id="movieTierInput">
+          <option value="free">Free</option>
+          <option value="vip">VIP</option>
         </select>
-        <button class="btn btn-primary" type="submit">Add to Catalog</button>
+        <button type="submit" class="primary">Add Movie</button>
       </form>
-      <h4 style="margin-top:16px;font-size:0.9rem;">Pending VIP TXIDs</h4>
-      <ul id="txidList" class="txid-list"></ul>
+      <div class="card-actions" style="margin-top: 12px;">
+        <button id="resetCatalogBtn" type="button">Reset Default Catalog</button>
+      </div>
     </section>
 
     <section>
-      <h2 style="font-size:1.1rem;margin-bottom:12px;">Catalog</h2>
-      <div id="catalogGrid" class="grid"></div>
+      <h2 class="section-title">Movies Catalog</h2>
+      <div id="movieGrid" class="grid"></div>
     </section>
   </main>
 
   <div id="vipModal" class="modal-backdrop hidden">
-    <div class="modal">
-      <div class="panel-head">
-        <strong>Upgrade to VIP (USDT TRC20)</strong>
-        <button id="closeModalBtn" class="btn btn-ghost" type="button">✕</button>
-      </div>
-      <p style="font-size:0.85rem;color:#9ca3af;">Send USDT via TRON (TRC20) to the address below, then submit your TXID:</p>
-      <div class="wallet-box">TRfD7jMtdd4uBfJkFnvW1d8RnByTG8x9bE</div>
-      <button id="copyAddressBtn" class="btn btn-ghost" type="button" style="width:100%;">Copy Wallet Address</button>
-      <form id="txidForm">
-        <input id="txidInput" type="text" placeholder="Paste TRON TXID hash here" required />
-        <button class="btn btn-gold" type="submit">Submit TXID for Approval</button>
-      </form>
-      <p id="txidFeedback" class="status"></p>
-    </div>
-  </div>
-
-  <script>
-    var PAYOUT_ADDRESS = "TRfD7jMtdd4uBfJkFnvW1d8RnByTG8x9bE";
-    var catalog = [
-      {
-        title: "Sintel (Blender Open Movie)",
-        category: "Animation / Fantasy",
-        tier: "FREE",
-        description: "Open-licensed fantasy animated film.",
-        url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4"
-      },
-      {
-        title: "Big Buck Bunny",
-        category: "Animation / Comedy",
-        tier: "FREE",
-        description: "Open-licensed animated short film.",
-        url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
-      },
-      {
-        title: "Tears of Steel",
-        category: "Sci-Fi",
-        tier: "VIP",
-        description: "Open-licensed live-action sci-fi short.",
-        url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4"
-      }
-    ];
-    var txids = [];
-
-    var catalogGrid = document.getElementById("catalogGrid");
-    var playerSection = document.getElementById("playerSection");
-    var nowPlayingTitle = document.getElementById("nowPlayingTitle");
-    var mainVideo = document.getElementById("mainVideo");
-    var playerStatus = document.getElementById("playerStatus");
-
-    function playItem(item) {
-      playerSection.classList.remove("hidden");
-      nowPlayingTitle.textContent = item.title + " (" + item.tier + ")";
-      playerStatus.textContent = "Loading stream...";
-      mainVideo.src = item.url;
-      mainVideo.load();
-      mainVideo.play().catch(function () {
-        playerStatus.textContent = "Tap the play button on the video player above to start.";
-      });
-      playerSection.scrollIntoView({ behavior: "smooth" });
-    }
-
-    mainVideo.addEventListener("playing", function () {
-      playerStatus.textContent = "Playing stream";
-    });
-
-    mainVideo.addEventListener("error", function () {
-      playerStatus.textContent = "Error loading this video URL.";
-    });
-
-    function renderCatalog() {
-      catalogGrid.innerHTML = "";
-      catalog.forEach(function (item) {
-        var card = document.createElement("div");
-        card.className = "card";
-        card.innerHTML =
-          '<div>' +
-            '<div class="card-meta"><span>' + item.category + '</span><span class="' + (item.tier === "VIP" ? "tier-vip" : "tier-free") + '">' + item.tier + '</span></div>' +
-            '<h3>' + item.title + '</h3>' +
-            '<p>' + item.description + '</p>' +
-          '</div>' +
-          '<button class="btn btn-primary" type="button">▶ Play</button>';
-        card.querySelector("button").addEventListener("click", function () { playItem(item); });
-        catalogGrid.appendChild(card);
-      });
-    }
-
-    function renderTxids() {
-      var list = document.getElementById("txidList");
-      if (!txids.length) {
-        list.innerHTML = '<li style="color:#9ca3af;font-size:0.8rem;">No TXID submissions yet.</li>';
-        return;
-      }
-      list.innerHTML = "";
-      txids.forEach(function (entry, idx) {
-        var li = document.createElement("li");
-        li.className = "txid-item";
-        li.innerHTML = '<span>#' + (idx + 1) + ' ' + entry.txid + ' (' + entry.status + ')</span><button class="btn btn-gold" type="button">Approve</button>';
-        li.querySelector("button").addEventListener("click", function () {
-          entry.status = "Approved";
-          renderTxids();
-        });
-        list.appendChild(li);
-      });
-    }
-
-    document.getElementById("heroPlayBtn").addEventListener("click", function () { playItem(catalog[0]); });
-    document.getElementById("closePlayerBtn").addEventListener("click", function () {
-      mainVideo.pause();
-      playerSection.classList.add("hidden");
-    });
-    document.getElementById("adminToggleBtn").addEventListener("click", function () {
-      document.getElementById("adminPanel").classList.toggle("hidden");
-    });
-    document.getElementById("addTitleForm").addEventListener("submit", function (e) {
-      e.preventDefault();
-      catalog.unshift({
-        title: document.getElementById("titleInput").value.trim(),
-        category: document.getElementById("categoryInput").value.trim(),
-        url: document.getElementById("videoUrlInput").value.trim(),
-        tier: document.getElementById("tierSelect").value,
-        description: "Added via Owner Control Center."
-      });
-      renderCatalog();
-      e.target.reset();
-    });
-    document.getElementById("vipBtn").addEventListener("click", function () {
-      document.getElementById("txidFeedback").textContent = "";
-      document.getElementById("vipModal").classList.remove("hidden");
-    });
-    document.getElementById("closeModalBtn").addEventListener("click", function () {
-      document.getElementById("vipModal").classList.add("hidden");
-    });
-    document.getElementById("copyAddressBtn").addEventListener("click", function () {
-      if (navigator.clipboard) navigator.clipboard.writeText(PAYOUT_ADDRESS).catch(function () {});
-      document.getElementById("txidFeedback").textContent = "Copied: " + PAYOUT_ADDRESS;
-    });
-    document.getElementById("txidForm").addEventListener("submit", function (e) {
-      e.preventDefault();
-      var val = document.getElementById("txidInput").value.trim();
-      if (!val) return;
-      txids.unshift({ txid: val, status: "Pending" });
-      renderTxids();
-      document.getElementById("txidInput").value = "";
-      document.getElementById("txidFeedback").textContent = "TXID submitted for verification.";
-    });
-
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js").catch(function () {});
-    }
-    renderCatalog();
-    renderTxids();
-  </script>
-</body>
-</html>
+    <div class="modal-box">
+      <h3>VIP Pass — USDT (TRC20)</h3>
+      <p class="muted">Simulated TRC20 pass flow for testing VIP titles.</p>
+      <p class="muted">Deposit Address: <code>T9yD14Nj9j7xAB4dbGeiX9h8unkKHxuWwb</code></p>
+      <div class="form-grid">
+        <input id="txHashInput" type="text" placeholder="Enter simulated TXID (e.g. trc20_demo_0
